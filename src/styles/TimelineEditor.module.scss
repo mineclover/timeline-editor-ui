@@ -1,0 +1,53 @@
+@import './variables';
+@import './mixins';
+
+.timelineEditor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: $color-bg-primary;
+  color: $color-text-primary;
+  font-family: $font-family;
+  gap: $spacing-lg;
+}
+
+.controls {
+  @include panel;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-lg;
+}
+
+.playbackControls {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+
+  button {
+    @include button-base;
+    padding: $spacing-sm $spacing-md;
+    min-width: 40px;
+  }
+}
+
+.timeDisplay {
+  font-family: $font-family-mono;
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+.fileControls {
+  display: flex;
+  gap: $spacing-md;
+
+  button {
+    @include button-base;
+  }
+}
+
+.importBtn {
+  @include button-base;
+  display: inline-block;
+  cursor: pointer;
+}

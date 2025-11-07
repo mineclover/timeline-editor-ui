@@ -1,0 +1,73 @@
+// Design System Mixins
+
+@mixin button-base {
+  padding: $spacing-sm $spacing-lg;
+  background: $color-accent-primary;
+  color: $color-text-primary;
+  border: none;
+  border-radius: $border-radius;
+  cursor: pointer;
+  font-size: $font-size-md;
+  font-family: $font-family;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: $color-accent-hover;
+  }
+
+  &:active {
+    background: $color-accent-active;
+  }
+
+  &:disabled {
+    background: $color-bg-tertiary;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+@mixin input-base {
+  padding: $spacing-sm;
+  background: $color-bg-tertiary;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  color: $color-text-primary;
+  font-family: $font-family-mono;
+  font-size: $font-size-sm;
+
+  &:focus {
+    outline: none;
+    border-color: $color-accent-primary;
+  }
+}
+
+@mixin scrollbar {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $color-bg-secondary;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $color-bg-tertiary;
+    border-radius: 4px;
+
+    &:hover {
+      background: $color-bg-hover;
+    }
+  }
+}
+
+@mixin panel {
+  background: $color-bg-secondary;
+  border-radius: $border-radius-lg;
+  padding: $spacing-xl;
+}
+
+@mixin selected {
+  outline: 2px solid $color-accent-primary;
+  outline-offset: 2px;
+}

@@ -1,0 +1,114 @@
+@import './variables';
+@import './mixins';
+
+.propertyEditor {
+  @include panel;
+  @include scrollbar;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.header {
+  margin-bottom: $spacing-lg;
+
+  h3 {
+    font-size: $font-size-lg;
+    color: $color-accent-primary;
+    margin: 0;
+  }
+}
+
+.keyframesList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  margin-bottom: $spacing-xl;
+}
+
+.keyframeItem {
+  background: $color-bg-tertiary;
+  border-radius: $border-radius;
+  padding: $spacing-md;
+  border-left: 4px solid $color-accent-primary;
+}
+
+.keyframeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-md;
+}
+
+.time {
+  font-family: $font-family-mono;
+  font-size: $font-size-md;
+  font-weight: 600;
+  color: $color-text-primary;
+}
+
+.removeBtn {
+  background: $color-error;
+  color: $color-text-primary;
+  border: none;
+  border-radius: $border-radius;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-size: $font-size-md;
+  line-height: 1;
+  transition: opacity $transition-fast;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-sm;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    flex-shrink: 0;
+    width: 80px;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  input,
+  select {
+    @include input-base;
+    flex: 1;
+  }
+
+  select {
+    cursor: pointer;
+  }
+}
+
+.addKeyframe {
+  border-top: 1px solid $border-color;
+  padding-top: $spacing-lg;
+
+  h4 {
+    font-size: $font-size-md;
+    color: $color-text-primary;
+    margin-bottom: $spacing-md;
+  }
+}
+
+.addFields {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.addBtn {
+  @include button-base;
+  width: 100%;
+}
