@@ -4,14 +4,16 @@
  */
 
 import React from 'react';
-import type { PropertyKeyframe, EasingFunction } from '../types/timeline';
+import type { PropertyKeyframe, EasingFunction, TimelineConfig } from '../types/timeline';
 import { getPropertyDefinition, type PropertyDefinition } from '../constants/gsapProperties';
+import { calculateKeyframeDuration, calculateKeyframeStartTime } from '../utils/durationCalculator';
 import styles from '../styles/PropertyEditor.module.scss';
 
 interface PropertyEditorProps {
   elementId: string;
   propertyName: string;
   keyframes: PropertyKeyframe[];
+  defaults?: TimelineConfig['defaults'];
   onAddKeyframe: (time: number, value: any) => void;
   onUpdateKeyframe: (index: number, keyframe: Partial<PropertyKeyframe>) => void;
   onRemoveKeyframe: (index: number) => void;
@@ -92,6 +94,7 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
   elementId,
   propertyName,
   keyframes,
+  defaults,
   onAddKeyframe,
   onUpdateKeyframe,
   onRemoveKeyframe,
@@ -127,71 +130,95 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
       </div>
 
       <div className={styles.keyframesList}>
-        {keyframes.map((kf, index) => (
-          <div key={index} className={styles.keyframeItem}>
-            <div className={styles.keyframeHeader}>
-              <span className={styles.time}>Time: {kf.time.toFixed(2)}s</span>
-              <button
-                className={styles.removeBtn}
-                onClick={() => onRemoveKeyframe(index)}
-                title="Remove keyframe"
-              >
-                ✕
-              </button>
-            </div>
+        {keyframes.map((kf, index) => {
+          const prevKf = index > 0 ? keyframes[index - 1] : null;
+          const calculatedDuration = calculateKeyframeDuration(kf, prevKf, defaults);
+          const startTime = calculateKeyframeStartTime(kf, calculatedDuration);
+          const isSet = kf.type === 'set';
 
-            <div className={styles.field}>
-              <label>Value:</label>
-              <ValueInput
-                value={kf.value}
-                onChange={(value) => onUpdateKeyframe(index, { value })}
-                propertyDef={propertyDef}
-              />
-            </div>
+          return (
+            <div key={index} className={styles.keyframeItem}>
+              <div className={styles.keyframeHeader}>
+                <span className={styles.time}>
+                  {isSet ? (
+                    <>At {kf.time.toFixed(2)}s (instant)</>
+                  ) : (
+                    <>
+                      {startTime.toFixed(2)}s → {kf.time.toFixed(2)}s
+                      <span className={styles.duration}> ({calculatedDuration.toFixed(2)}s)</span>
+                    </>
+                  )}
+                </span>
+                <button
+                  className={styles.removeBtn}
+                  onClick={() => onRemoveKeyframe(index)}
+                  title="Remove keyframe"
+                >
+                  ✕
+                </button>
+              </div>
 
-            <div className={styles.field}>
-              <label>Duration:</label>
-              <input
-                type="number"
-                value={kf.duration ?? 0}
-                min="0"
-                step="0.1"
-                onChange={(e) =>
-                  onUpdateKeyframe(index, { duration: Number(e.target.value) })
-                }
-              />
-            </div>
+              <div className={styles.field}>
+                <label>Value:</label>
+                <ValueInput
+                  value={kf.value}
+                  onChange={(value) => onUpdateKeyframe(index, { value })}
+                  propertyDef={propertyDef}
+                />
+              </div>
 
-            <div className={styles.field}>
-              <label>Easing:</label>
-              <select
-                value={kf.ease ?? 'none'}
-                onChange={(e) =>
-                  onUpdateKeyframe(index, { ease: e.target.value as EasingFunction })
-                }
-              >
-                {EASING_OPTIONS.map((ease) => (
-                  <option key={ease} value={ease}>
-                    {ease}
-                  </option>
-                ))}
-              </select>
-            </div>
+              <div className={styles.field}>
+                <label>
+                  Duration:
+                  {kf.duration === undefined && (
+                    <span className={styles.hint}> (auto: {calculatedDuration.toFixed(2)}s)</span>
+                  )}
+                </label>
+                <input
+                  type="number"
+                  value={kf.duration ?? ''}
+                  placeholder={`Auto (${calculatedDuration.toFixed(2)}s)`}
+                  min="0"
+                  step="0.1"
+                  onChange={(e) => {
+                    const value = e.target.value === '' ? undefined : Number(e.target.value);
+                    onUpdateKeyframe(index, { duration: value });
+                  }}
+                  disabled={isSet}
+                />
+              </div>
 
-            <div className={styles.field}>
-              <label>Type:</label>
-              <select
-                value={kf.type ?? 'to'}
-                onChange={(e) =>
-                  onUpdateKeyframe(index, { type: e.target.value as 'to' | 'set' })
-                }
-              >
-                <option value="to">Animate (to)</option>
-                <option value="set">Instant (set)</option>
-              </select>
+              <div className={styles.field}>
+                <label>Easing:</label>
+                <select
+                  value={kf.ease ?? 'none'}
+                  onChange={(e) =>
+                    onUpdateKeyframe(index, { ease: e.target.value as EasingFunction })
+                  }
+                >
+                  {EASING_OPTIONS.map((ease) => (
+                    <option key={ease} value={ease}>
+                      {ease}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.field}>
+                <label>Type:</label>
+                <select
+                  value={kf.type ?? 'to'}
+                  onChange={(e) =>
+                    onUpdateKeyframe(index, { type: e.target.value as 'to' | 'set' })
+                  }
+                >
+                  <option value="to">Animate (to)</option>
+                  <option value="set">Instant (set)</option>
+                </select>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className={styles.addKeyframe}>

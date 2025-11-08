@@ -6,6 +6,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import type { KeyframeTimeline } from '../types/timeline';
 import { GSAP_PROPERTIES, PROPERTY_CATEGORIES, getPropertiesByCategory } from '../constants/gsapProperties';
+import { calculateKeyframesTimingInfo } from '../utils/durationCalculator';
 import styles from '../styles/TimelineViewer.module.scss';
 
 interface TimelineViewerProps {
@@ -205,32 +206,57 @@ export const TimelineViewer: React.FC<TimelineViewerProps> = ({
               </div>
 
               <div className={styles.trackContent}>
-                {Object.entries(elementKeyframes.properties).map(([propertyName, keyframes]) => (
-                  <div
-                    key={propertyName}
-                    className={`${styles.propertyTrack} ${
-                      selectedElementId === elementId && selectedProperty === propertyName
-                        ? styles.selected
-                        : ''
-                    }`}
-                    onClick={() => onSelectProperty(elementId, propertyName)}
-                  >
-                    <span className={styles.propertyName}>{propertyName}</span>
+                {Object.entries(elementKeyframes.properties).map(([propertyName, keyframes]) => {
+                  const timingInfo = calculateKeyframesTimingInfo(keyframes, timeline.config.defaults);
 
-                    <div className={styles.keyframesContainer}>
-                      {keyframes.map((kf, index) => (
-                        <div
-                          key={index}
-                          className={`${styles.keyframe} ${kf.type === 'set' ? styles.set : styles.to}`}
-                          style={{ left: `${(kf.time / duration) * 100}%` }}
-                          title={`${kf.time.toFixed(2)}s: ${kf.value}`}
-                        >
-                          <div className={styles.keyframeDiamond} />
-                        </div>
-                      ))}
+                  return (
+                    <div
+                      key={propertyName}
+                      className={`${styles.propertyTrack} ${
+                        selectedElementId === elementId && selectedProperty === propertyName
+                          ? styles.selected
+                          : ''
+                      }`}
+                      onClick={() => onSelectProperty(elementId, propertyName)}
+                    >
+                      <span className={styles.propertyName}>{propertyName}</span>
+
+                      <div className={styles.keyframesContainer}>
+                        {timingInfo.map((info) => {
+                          const isSet = info.keyframe.type === 'set';
+                          const startPercent = (info.startTime / duration) * 100;
+                          const endPercent = (info.endTime / duration) * 100;
+                          const widthPercent = endPercent - startPercent;
+
+                          return (
+                            <div
+                              key={info.index}
+                              className={styles.keyframeWrapper}
+                              style={{
+                                left: `${startPercent}%`,
+                                width: `${widthPercent}%`,
+                              }}
+                            >
+                              {!isSet && widthPercent > 0 && (
+                                <div
+                                  className={styles.durationBar}
+                                  title={`${info.startTime.toFixed(2)}s → ${info.endTime.toFixed(2)}s (${info.duration.toFixed(2)}s)`}
+                                />
+                              )}
+                              <div
+                                className={`${styles.keyframe} ${isSet ? styles.set : styles.to}`}
+                                style={{ left: isSet ? '0%' : '100%' }}
+                                title={`${info.endTime.toFixed(2)}s: ${info.keyframe.value}`}
+                              >
+                                <div className={styles.keyframeDiamond} />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           );

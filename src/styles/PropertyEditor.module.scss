@@ -46,6 +46,19 @@
   color: $color-text-primary;
 }
 
+.duration {
+  font-size: $font-size-sm;
+  color: $color-accent-primary;
+  font-weight: normal;
+}
+
+.hint {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  font-weight: normal;
+  margin-left: $spacing-xs;
+}
+
 .removeBtn {
   background: $color-error;
   color: $color-text-primary;
