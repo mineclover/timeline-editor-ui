@@ -1,5 +1,5 @@
-@import './variables';
-@import './mixins';
+@use './variables' as *;
+@use './mixins' as *;
 
 .timelineEditor {
   display: flex;
@@ -9,6 +9,7 @@
   color: $color-text-primary;
   font-family: $font-family;
   gap: $spacing-lg;
+  min-height: 0;
 }
 
 .controls {
@@ -17,6 +18,7 @@
   justify-content: space-between;
   align-items: center;
   padding: $spacing-lg;
+  flex: 0 0 auto;
 }
 
 .playbackControls {

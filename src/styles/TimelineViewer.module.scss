@@ -1,5 +1,5 @@
-@import './variables';
-@import './mixins';
+@use './variables' as *;
+@use './mixins' as *;
 
 .timelineViewer {
   @include panel;
@@ -115,9 +115,11 @@
   padding: $spacing-sm;
   background: $color-bg-tertiary;
   border-right: 1px solid $border-color;
-  cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  position: relative;
 
   &:hover {
     background: $color-bg-hover;
@@ -125,9 +127,136 @@
 }
 
 .elementName {
+  flex: 1;
   font-size: $font-size-md;
   font-weight: 600;
   color: $color-text-primary;
+  cursor: pointer;
+}
+
+.addPropertyBtn {
+  @include button-base;
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+
+  &:hover {
+    background: $color-accent-primary;
+  }
+}
+
+.propertySelector {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 350px;
+  max-height: 400px;
+  background: $color-bg-secondary;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.propertySelectorHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-md;
+  border-bottom: 1px solid $border-color;
+  background: $color-bg-tertiary;
+
+  h4 {
+    margin: 0;
+    font-size: $font-size-lg;
+    color: $color-text-primary;
+  }
+}
+
+.closeBtn {
+  @include button-base;
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+
+  &:hover {
+    background: $color-bg-hover;
+  }
+}
+
+.categoryTabs {
+  display: flex;
+  gap: $spacing-xs;
+  padding: $spacing-sm;
+  border-bottom: 1px solid $border-color;
+  overflow-x: auto;
+  @include scrollbar;
+}
+
+.categoryTab {
+  @include button-base;
+  padding: $spacing-xs $spacing-sm;
+  font-size: $font-size-sm;
+  white-space: nowrap;
+
+  &.active {
+    background: $color-accent-primary;
+    color: $color-text-primary;
+  }
+}
+
+.propertyList {
+  flex: 1;
+  overflow-y: auto;
+  padding: $spacing-sm;
+  @include scrollbar;
+}
+
+.propertyItem {
+  padding: $spacing-sm $spacing-md;
+  margin-bottom: $spacing-xs;
+  background: $color-bg-tertiary;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $color-bg-hover;
+    border-color: $color-accent-primary;
+    transform: translateX(2px);
+  }
+}
+
+.propertyItemName {
+  font-size: $font-size-md;
+  font-weight: 600;
+  color: $color-accent-primary;
+  margin-bottom: $spacing-xs;
+  font-family: $font-family-mono;
+}
+
+.propertyItemDesc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.4;
+}
+
+.noProperties {
+  padding: $spacing-lg;
+  text-align: center;
+  color: $color-text-tertiary;
+  font-size: $font-size-sm;
 }
 
 .trackContent {

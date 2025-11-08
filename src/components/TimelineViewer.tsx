@@ -3,8 +3,9 @@
  * 타임라인 시각화 및 키프레임 마커 표시
  */
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import type { KeyframeTimeline } from '../types/timeline';
+import { GSAP_PROPERTIES, PROPERTY_CATEGORIES, getPropertiesByCategory } from '../constants/gsapProperties';
 import styles from '../styles/TimelineViewer.module.scss';
 
 interface TimelineViewerProps {
@@ -14,6 +15,7 @@ interface TimelineViewerProps {
   onSeek: (time: number) => void;
   onSelectElement: (elementId: string) => void;
   onSelectProperty: (elementId: string, propertyName: string) => void;
+  onAddProperty: (elementId: string, propertyName: string) => void;
   selectedElementId: string | null;
   selectedProperty: string | null;
 }
@@ -25,11 +27,14 @@ export const TimelineViewer: React.FC<TimelineViewerProps> = ({
   onSeek,
   onSelectElement,
   onSelectProperty,
+  onAddProperty,
   selectedElementId,
   selectedProperty,
 }) => {
   const timelineRef = useRef<HTMLDivElement>(null);
-  const [isDragging, setIsDragging] = React.useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [showPropertySelector, setShowPropertySelector] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>(PROPERTY_CATEGORIES[0]);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     setIsDragging(true);
@@ -113,45 +118,123 @@ export const TimelineViewer: React.FC<TimelineViewerProps> = ({
 
       {/* Element Tracks */}
       <div className={styles.tracks}>
-        {Object.entries(timeline.elements).map(([elementId, elementKeyframes]) => (
-          <div
-            key={elementId}
-            className={`${styles.track} ${selectedElementId === elementId ? styles.selected : ''}`}
-          >
-            <div className={styles.trackHeader} onClick={() => onSelectElement(elementId)}>
-              <span className={styles.elementName}>{elementId}</span>
-            </div>
+        {Object.entries(timeline.elements).map(([elementId, elementKeyframes]) => {
+          const existingProperties = Object.keys(elementKeyframes.properties);
+          const availableProperties = GSAP_PROPERTIES.filter(
+            (p) => !existingProperties.includes(p.name)
+          );
 
-            <div className={styles.trackContent}>
-              {Object.entries(elementKeyframes.properties).map(([propertyName, keyframes]) => (
-                <div
-                  key={propertyName}
-                  className={`${styles.propertyTrack} ${
-                    selectedElementId === elementId && selectedProperty === propertyName
-                      ? styles.selected
-                      : ''
-                  }`}
-                  onClick={() => onSelectProperty(elementId, propertyName)}
+          return (
+            <div
+              key={elementId}
+              className={`${styles.track} ${selectedElementId === elementId ? styles.selected : ''}`}
+            >
+              <div className={styles.trackHeader}>
+                <span className={styles.elementName} onClick={() => onSelectElement(elementId)}>
+                  {elementId}
+                </span>
+                <button
+                  className={styles.addPropertyBtn}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowPropertySelector(showPropertySelector === elementId ? null : elementId);
+                  }}
+                  title="Add Property"
                 >
-                  <span className={styles.propertyName}>{propertyName}</span>
+                  +
+                </button>
 
-                  <div className={styles.keyframesContainer}>
-                    {keyframes.map((kf, index) => (
-                      <div
-                        key={index}
-                        className={`${styles.keyframe} ${kf.type === 'set' ? styles.set : styles.to}`}
-                        style={{ left: `${(kf.time / duration) * 100}%` }}
-                        title={`${kf.time.toFixed(2)}s: ${kf.value}`}
+                {/* Property Selector Modal */}
+                {showPropertySelector === elementId && (
+                  <div className={styles.propertySelector}>
+                    <div className={styles.propertySelectorHeader}>
+                      <h4>Add Property</h4>
+                      <button
+                        className={styles.closeBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowPropertySelector(null);
+                        }}
                       >
-                        <div className={styles.keyframeDiamond} />
-                      </div>
-                    ))}
+                        ✕
+                      </button>
+                    </div>
+
+                    <div className={styles.categoryTabs}>
+                      {PROPERTY_CATEGORIES.map((category) => (
+                        <button
+                          key={category}
+                          className={`${styles.categoryTab} ${
+                            selectedCategory === category ? styles.active : ''
+                          }`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedCategory(category);
+                          }}
+                        >
+                          {category}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className={styles.propertyList}>
+                      {getPropertiesByCategory(selectedCategory)
+                        .filter((p) => !existingProperties.includes(p.name))
+                        .map((property) => (
+                          <div
+                            key={property.name}
+                            className={styles.propertyItem}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onAddProperty(elementId, property.name);
+                              setShowPropertySelector(null);
+                            }}
+                          >
+                            <div className={styles.propertyItemName}>{property.name}</div>
+                            <div className={styles.propertyItemDesc}>{property.description}</div>
+                          </div>
+                        ))}
+                      {getPropertiesByCategory(selectedCategory).filter(
+                        (p) => !existingProperties.includes(p.name)
+                      ).length === 0 && (
+                        <div className={styles.noProperties}>All properties in this category are already added</div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )}
+              </div>
+
+              <div className={styles.trackContent}>
+                {Object.entries(elementKeyframes.properties).map(([propertyName, keyframes]) => (
+                  <div
+                    key={propertyName}
+                    className={`${styles.propertyTrack} ${
+                      selectedElementId === elementId && selectedProperty === propertyName
+                        ? styles.selected
+                        : ''
+                    }`}
+                    onClick={() => onSelectProperty(elementId, propertyName)}
+                  >
+                    <span className={styles.propertyName}>{propertyName}</span>
+
+                    <div className={styles.keyframesContainer}>
+                      {keyframes.map((kf, index) => (
+                        <div
+                          key={index}
+                          className={`${styles.keyframe} ${kf.type === 'set' ? styles.set : styles.to}`}
+                          style={{ left: `${(kf.time / duration) * 100}%` }}
+                          title={`${kf.time.toFixed(2)}s: ${kf.value}`}
+                        >
+                          <div className={styles.keyframeDiamond} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

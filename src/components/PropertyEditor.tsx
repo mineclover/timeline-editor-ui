@@ -5,6 +5,7 @@
 
 import React from 'react';
 import type { PropertyKeyframe, EasingFunction } from '../types/timeline';
+import { getPropertyDefinition, type PropertyDefinition } from '../constants/gsapProperties';
 import styles from '../styles/PropertyEditor.module.scss';
 
 interface PropertyEditorProps {
@@ -15,6 +16,55 @@ interface PropertyEditorProps {
   onUpdateKeyframe: (index: number, keyframe: Partial<PropertyKeyframe>) => void;
   onRemoveKeyframe: (index: number) => void;
 }
+
+interface ValueInputProps {
+  value: any;
+  onChange: (value: any) => void;
+  propertyDef?: PropertyDefinition;
+}
+
+const ValueInput: React.FC<ValueInputProps> = ({ value, onChange, propertyDef }) => {
+  const valueType = propertyDef?.valueType || 'string';
+
+  switch (valueType) {
+    case 'number':
+      return (
+        <input
+          type="number"
+          value={value}
+          step="0.1"
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+      );
+    case 'color':
+      return (
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <input
+            type="color"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            style={{ width: '60px', height: '30px', cursor: 'pointer' }}
+          />
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="#000000"
+            style={{ flex: 1 }}
+          />
+        </div>
+      );
+    case 'string':
+    default:
+      return (
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
+  }
+};
 
 const EASING_OPTIONS: EasingFunction[] = [
   'none',
@@ -46,15 +96,21 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
   onUpdateKeyframe,
   onRemoveKeyframe,
 }) => {
+  const propertyDef = getPropertyDefinition(propertyName);
   const [newTime, setNewTime] = React.useState(0);
-  const [newValue, setNewValue] = React.useState('');
+  const [newValue, setNewValue] = React.useState(propertyDef?.defaultValue || '');
 
   const handleAddKeyframe = () => {
     if (newValue === '') return;
 
-    const value = isNaN(Number(newValue)) ? newValue : Number(newValue);
+    // Convert value based on type
+    let value = newValue;
+    if (propertyDef?.valueType === 'number') {
+      value = Number(newValue);
+    }
+
     onAddKeyframe(newTime, value);
-    setNewValue('');
+    setNewValue(propertyDef?.defaultValue || '');
   };
 
   return (
@@ -63,6 +119,11 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
         <h3>
           {elementId} / {propertyName}
         </h3>
+        {propertyDef && (
+          <p style={{ fontSize: '12px', color: '#aaa', margin: '4px 0 0 0' }}>
+            {propertyDef.description}
+          </p>
+        )}
       </div>
 
       <div className={styles.keyframesList}>
@@ -81,15 +142,10 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
 
             <div className={styles.field}>
               <label>Value:</label>
-              <input
-                type="text"
+              <ValueInput
                 value={kf.value}
-                onChange={(e) => {
-                  const value = isNaN(Number(e.target.value))
-                    ? e.target.value
-                    : Number(e.target.value);
-                  onUpdateKeyframe(index, { value });
-                }}
+                onChange={(value) => onUpdateKeyframe(index, { value })}
+                propertyDef={propertyDef}
               />
             </div>
 
@@ -153,11 +209,10 @@ export const PropertyEditor: React.FC<PropertyEditorProps> = ({
           </div>
           <div className={styles.field}>
             <label>Value:</label>
-            <input
-              type="text"
+            <ValueInput
               value={newValue}
-              onChange={(e) => setNewValue(e.target.value)}
-              placeholder="Enter value"
+              onChange={setNewValue}
+              propertyDef={propertyDef}
             />
           </div>
           <button className={styles.addBtn} onClick={handleAddKeyframe}>

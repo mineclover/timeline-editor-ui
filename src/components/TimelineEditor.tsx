@@ -92,6 +92,30 @@ export const TimelineEditor: React.FC<TimelineEditorProps> = ({
     }
   };
 
+  // 속성 추가
+  const handleAddProperty = (elementId: string, propertyName: string) => {
+    const newTimeline = { ...timeline };
+
+    if (!newTimeline.elements[elementId]) {
+      newTimeline.elements[elementId] = {
+        elementId,
+        properties: {},
+      };
+    }
+
+    // 기본 키프레임 추가 (시작점)
+    newTimeline.elements[elementId].properties[propertyName] = [
+      { time: 0, value: 0 },
+    ];
+
+    setTimeline(newTimeline);
+    onTimelineChange?.(newTimeline);
+
+    // 자동으로 새로 추가된 속성 선택
+    setSelectedElementId(elementId);
+    setSelectedProperty(propertyName);
+  };
+
   // 키프레임 편집
   const handleAddKeyframe = (elementId: string, propertyName: string, time: number, value: any) => {
     const newTimeline = { ...timeline };
@@ -222,6 +246,7 @@ export const TimelineEditor: React.FC<TimelineEditorProps> = ({
           setSelectedElementId(elementId);
           setSelectedProperty(propertyName);
         }}
+        onAddProperty={handleAddProperty}
         selectedElementId={selectedElementId}
         selectedProperty={selectedProperty}
       />

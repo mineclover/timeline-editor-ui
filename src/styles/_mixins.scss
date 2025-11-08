@@ -1,4 +1,5 @@
 // Design System Mixins
+@use './variables' as *;
 
 @mixin button-base {
   padding: $spacing-sm $spacing-lg;
